@@ -1,61 +1,65 @@
-package com.aulasandroid.gestaoestado.screens
+package com.aulasandroid.gestaoestado.juros
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableDoubleStateOf
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aulasandroid.gestaoestado.calculos.calcularJuros
-import com.aulasandroid.gestaoestado.calculos.calcularMontante
 import com.aulasandroid.gestaoestado.components.CaixaDeEntrada
 import com.aulasandroid.gestaoestado.components.CardResultado
 
 
 @Composable
-fun JurosScreen(modifier: Modifier = Modifier) {
-    var capital by remember {
-        mutableStateOf("")
-    }
+fun JurosScreen(
+    modifier: Modifier = Modifier,
+    jurosScreenViewModel: JurosScreenViewModel
+) {
+//    var capital by remember {
+//        mutableStateOf("")
+//    }
 
-    var taxa by remember {
-        mutableStateOf("")
-    }
+    val capital by jurosScreenViewModel.capital.observeAsState("")
 
-    var tempo by remember {
-        mutableStateOf("")
-    }
+//    var taxa by remember {
+//        mutableStateOf("")
+//    }
 
-    var juros by remember {
-        mutableDoubleStateOf(0.0)
-    }
+    val taxa by jurosScreenViewModel.taxa.observeAsState("")
 
-    var montante by remember {
-        mutableDoubleStateOf(0.0)
-    }
+//    var tempo by remember {
+//        mutableStateOf("")
+//    }
+
+    val tempo by jurosScreenViewModel.tempo.observeAsState("")
+
+//    var juros by remember {
+//        mutableDoubleStateOf(0.0)
+//    }
+
+    val juros by jurosScreenViewModel.juros.observeAsState(0.0)
+
+//    var montante by remember {
+//        mutableDoubleStateOf(0.0)
+//    }
+
+    val montante by jurosScreenViewModel.montante.observeAsState(0.0)
 
     val corTema: Color = Color(136, 38, 199, 255)
 
@@ -112,7 +116,8 @@ fun JurosScreen(modifier: Modifier = Modifier) {
                             modifier = Modifier.fillMaxWidth(),
                             value = capital,
                             atualizarValor = {
-                                capital = it
+                                jurosScreenViewModel.onCapitalChanged(it
+                                )
                             },
                             corTema = corTema
                         )
@@ -124,7 +129,7 @@ fun JurosScreen(modifier: Modifier = Modifier) {
                             modifier = Modifier.fillMaxWidth(),
                             value = taxa,
                             atualizarValor = {
-                                taxa = it
+                                jurosScreenViewModel.onTaxaChanged(it)
                             },
                             corTema = corTema
                         )
@@ -136,7 +141,7 @@ fun JurosScreen(modifier: Modifier = Modifier) {
                             modifier = Modifier.fillMaxWidth(),
                             value = tempo,
                             atualizarValor = {
-                                tempo = it
+                                jurosScreenViewModel.onTempoChanged(it)
                             },
                             corTema = corTema
                         )
@@ -169,16 +174,9 @@ fun JurosScreen(modifier: Modifier = Modifier) {
 
                         Button(
                             onClick = {
-                                juros = calcularJuros(
-                                    capital = capital.toDouble(),
-                                    taxa = taxa.toDouble(),
-                                    tempo = tempo.toDouble()
-                                )
+                                jurosScreenViewModel.calcularJurosInvestimento()
 
-                                montante = calcularMontante(
-                                    capital = capital.toDouble(),
-                                    juros = juros
-                                )
+                                jurosScreenViewModel.calcularMontanteInvestimento()
                             },
                             modifier = Modifier.fillMaxWidth()
                                 .height(48.dp)

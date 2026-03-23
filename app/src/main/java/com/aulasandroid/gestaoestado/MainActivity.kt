@@ -8,7 +8,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import com.aulasandroid.gestaoestado.screens.JurosScreen
+import com.aulasandroid.gestaoestado.juros.JurosScreen
+import com.aulasandroid.gestaoestado.juros.JurosScreenViewModel
 import com.aulasandroid.gestaoestado.ui.theme.GestaoEstadoTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +19,10 @@ class MainActivity : ComponentActivity() {
         setContent {
             GestaoEstadoTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    JurosScreen(Modifier.padding(innerPadding))
+                    JurosScreen(
+                        modifier = Modifier.padding(innerPadding),
+                        jurosScreenViewModel = JurosScreenViewModel()
+                    )
                 }
             }
         }
